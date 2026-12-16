@@ -40,9 +40,10 @@ HRESULT DeferredSprite2D::Init(void)
 
 	//2Dオブジェクト初期化
 
-	//スプライト２枚分の表示座標
+	//スプライト３枚分の表示座標
 	Position[0] = XMFLOAT3(SCREEN_WIDTH / 3 / 2, SCREEN_HEIGHT / 3 / 2, 0.0f);
-	Position[1] = XMFLOAT3(SCREEN_WIDTH / 3 / 2, SCREEN_HEIGHT / 3 / 2 + SCREEN_HEIGHT / 3 + 10.0f, 0.0f);
+	Position[1] = XMFLOAT3(SCREEN_WIDTH / 3 / 2, SCREEN_HEIGHT / 3 / 2 + SCREEN_HEIGHT / 3, 0.0f);
+	Position[2] = XMFLOAT3(SCREEN_WIDTH / 3 / 2, SCREEN_HEIGHT / 3 / 2 + SCREEN_HEIGHT / 3 * 2, 0.0f);
 	Color = XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0f);
 	Scale = XMFLOAT2(1.0f, 1.0f);
 	Size = XMFLOAT2(SCREEN_WIDTH / 3, SCREEN_HEIGHT / 3);
@@ -107,7 +108,7 @@ void DeferredSprite2D::Draw(void)
 	material.Diffuse = XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0f);
 	SetMaterial(material);
 
-	for (int i = 0; i < 2; i++)//スプライトを２枚表示
+	for (int i = 0; i < 3; i++)//スプライトを３枚表示
 	{
 		//テクスチャをセット
 		ID3D11ShaderResourceView* tex = GetPeTexture(i);

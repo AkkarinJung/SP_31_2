@@ -40,9 +40,16 @@
 #include	"GBufferField3D.h"
 #include	"GBufferPolygon.h"
 #include	"DeferredSprite2D.h"
+#include	"DeferredLighting2D.h"
+#include	"Fur.h"
 
-//1 : Gバッファ（デファードレンダリング）表示 / 0 : 従来のデプスシャドウ表示
-#define	USE_GBUFFER	(1)
+//表示モード切り替え
+//0 : 従来のデプスシャドウ表示
+//1 : デファードレンダリング（Gバッファ＋ライティング）
+//2 : ファーシェーダー
+#define	DRAW_MODE	(2)
+#define	USE_GBUFFER	(DRAW_MODE == 1)
+#define	USE_FUR		(DRAW_MODE == 2)
 
 //===============================================
 //グローバル変数
@@ -80,6 +87,8 @@ DepthShadowField3D  DSField;
 GBufferField3D      GBufferField;
 GBufferPolygon      GBufferModel;
 DeferredSprite2D    DeferredSprite;
+DeferredLighting2D  DeferredPolygon;
+Fur                 FURModel;
 
 static LIGHT Light;
 float g_LightNear = 1.0f;
@@ -137,6 +146,10 @@ void InitGame()
 	GBufferField.Init();
 	GBufferModel.Init();
 	DeferredSprite.Init();
+	DeferredPolygon.Init();
+#elif USE_FUR
+	DSField.Init();
+	FURModel.Init();
 #else
 	DSModel.Init();
 	DSField.Init();
@@ -207,9 +220,13 @@ void FinalizeGame()
 	//PSModel.Finalize();
 	//PSField.Finalize();
 #if USE_GBUFFER
+	DeferredPolygon.Finalize();
 	DeferredSprite.Finalize();
 	GBufferModel.Finalize();
 	GBufferField.Finalize();
+#elif USE_FUR
+	FURModel.Finalize();
+	DSField.Finalize();
 #else
 	DSField.Finalize();
 	DSModel.Finalize();
@@ -283,6 +300,9 @@ void UpdateGame()
 #if USE_GBUFFER
 		GBufferField.Update();
 		GBufferModel.Update();
+#elif USE_FUR
+		DSField.Update();
+		FURModel.Update();
 #else
 		DSModel.Update();
 		DSField.Update();
@@ -320,7 +340,7 @@ void UpdateGame()
 void DrawGame()
 {
 #if USE_GBUFFER
-	BeginPe(0, 2);//レンダリングテクスチャ0と1の2つをレンダリングターゲットにする
+	BeginPe(0, 3);//レンダリングテクスチャ0,1,2の3つをレンダリングターゲットにする
 	{//3D描画
 		SetDepthEnable(true);
 		DrawCamera();
@@ -330,7 +350,41 @@ void DrawGame()
 	Clear();//レンダリングターゲットをデフォルトに戻す
 	{//2D描画
 		SetWorldViewProjection2D();
-		DeferredSprite.Draw();//DEBUGスプライト2枚表示
+		SetLight(Light);//ライトの初期化をしっかりやっておく
+		DeferredPolygon.Draw();
+		DeferredSprite.Draw();//最後にDEBUGスプライト3枚表示
+	}
+	return;
+#endif
+
+#if USE_FUR
+	{
+		//ライトカメラ行列作成（地面のデプスシャドウ用）
+		XMVECTOR lpos = XMVectorSet(Light.Position.x, Light.Position.y, Light.Position.z, 0.0f);
+		XMVECTOR lat = XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f);
+		XMVECTOR lup = XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f);
+		Light.ViewMatrix = XMMatrixLookAtLH(lpos, lat, lup);
+		SetViewMatrix(Light.ViewMatrix);
+		Light.ViewMatrix = XMMatrixTranspose(Light.ViewMatrix);
+		Light.ProjectionMatrix = XMMatrixPerspectiveFovLH(
+			XMConvertToRadians(45.0f), (float)SCREEN_WIDTH / SCREEN_HEIGHT,
+			g_LightNear, g_LightFar);
+		SetProjectionMatrix(Light.ProjectionMatrix);
+		Light.ProjectionMatrix = XMMatrixTranspose(Light.ProjectionMatrix);
+		SetLight(Light);
+
+		BeginDepth();	//地面の深度だけ作る
+		{
+			SetDepthEnable(true);
+			DSField.Draw();
+		}
+	}
+	Clear();//今回の表示はこれだけ
+	{
+		DrawCamera();
+		SetLight(Light);
+		DSField.Draw();//地面の表示 ドーナッツより先に表示する
+		FURModel.Draw();//ドーナッツの表示
 	}
 	return;
 #endif

@@ -24,7 +24,7 @@
 class DeferredSprite2D
 {
 	protected:
-		XMFLOAT3	Position[2];		//表示座標２つ分
+		XMFLOAT3	Position[3];		//表示座標３つ分
 		XMFLOAT4	Color;			//色
 		XMFLOAT2	Size;			//サイズ
 		XMFLOAT2	Scale;			//拡大縮小率
