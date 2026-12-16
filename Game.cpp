@@ -42,14 +42,20 @@
 #include	"DeferredSprite2D.h"
 #include	"DeferredLighting2D.h"
 #include	"Fur.h"
+#include	"ZukeiEx.h"
+#include	"RasterScroll.h"
 
 //表示モード切り替え
 //0 : 従来のデプスシャドウ表示
 //1 : デファードレンダリング（Gバッファ＋ライティング）
 //2 : ファーシェーダー
-#define	DRAW_MODE	(2)
+//3 : 図形Ex（フラワー・桜・雪・多角形・星・モーフィング） ※図形はZukeiExPS.hlslのSHAPEで切り替え
+//4 : ラスタースクロール
+#define	DRAW_MODE	(1)
 #define	USE_GBUFFER	(DRAW_MODE == 1)
 #define	USE_FUR		(DRAW_MODE == 2)
+#define	USE_ZUKEIEX	(DRAW_MODE == 3)
+#define	USE_RASTER	(DRAW_MODE == 4)
 
 //===============================================
 //グローバル変数
@@ -89,6 +95,8 @@ GBufferPolygon      GBufferModel;
 DeferredSprite2D    DeferredSprite;
 DeferredLighting2D  DeferredPolygon;
 Fur                 FURModel;
+ZukeiEx             ZukeiExSprite;
+RasterScroll        RasterSprite;
 
 static LIGHT Light;
 float g_LightNear = 1.0f;
@@ -150,6 +158,10 @@ void InitGame()
 #elif USE_FUR
 	DSField.Init();
 	FURModel.Init();
+#elif USE_ZUKEIEX
+	ZukeiExSprite.Init();
+#elif USE_RASTER
+	RasterSprite.Init();
 #else
 	DSModel.Init();
 	DSField.Init();
@@ -227,6 +239,10 @@ void FinalizeGame()
 #elif USE_FUR
 	FURModel.Finalize();
 	DSField.Finalize();
+#elif USE_ZUKEIEX
+	ZukeiExSprite.Finalize();
+#elif USE_RASTER
+	RasterSprite.Finalize();
 #else
 	DSField.Finalize();
 	DSModel.Finalize();
@@ -303,6 +319,10 @@ void UpdateGame()
 #elif USE_FUR
 		DSField.Update();
 		FURModel.Update();
+#elif USE_ZUKEIEX
+		ZukeiExSprite.Update();
+#elif USE_RASTER
+		RasterSprite.Update();
 #else
 		DSModel.Update();
 		DSField.Update();
@@ -353,6 +373,19 @@ void DrawGame()
 		SetLight(Light);//ライトの初期化をしっかりやっておく
 		DeferredPolygon.Draw();
 		DeferredSprite.Draw();//最後にDEBUGスプライト3枚表示
+	}
+	return;
+#endif
+
+#if USE_ZUKEIEX || USE_RASTER
+	Clear();
+	{//2D描画
+		SetWorldViewProjection2D();
+#if USE_ZUKEIEX
+		ZukeiExSprite.Draw();
+#else
+		RasterSprite.Draw();
+#endif
 	}
 	return;
 #endif

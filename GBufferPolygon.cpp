@@ -21,14 +21,14 @@ HRESULT GBufferPolygon::Init(void)
     //3Dオブジェクト管理構造体の初期化
     //Position = XMFLOAT3(0.0f + (0.5f * 3.0f), 0.2f, 0.0f);
 
-    Position = XMFLOAT3(0.0f + (0.5f), 0.2f, 0.0f);
+    Position = XMFLOAT3(0.0f, 0.2f, 0.0f);
 
     Rotate = XMFLOAT3(0.0f, 0.0f, 0.0f);
-    Scale = XMFLOAT3(0.3f, 0.3f, 0.3f);
+    Scale = XMFLOAT3(0.2f, 0.2f, 0.2f);
 
     //モデル読み込み
     //Model = ModelLoad("asset\\model\\model.fbx");
-    Model = ModelLoad("asset\\model\\cube.fbx");
+    Model = ModelLoad("asset\\model\\model.fbx");   //ドーナッツ
 
 
     XMVECTOR dir = XMVectorSet(0.0f, -1.0f, 1.0f, 0.0f);
